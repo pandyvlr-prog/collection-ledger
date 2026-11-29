@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Collection Ledger" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Collection Ledger</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --sl-width: 42px;
+      --name-width: 128px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      line-height: 1.35;
+      padding-bottom: 24px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .app-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    .app-header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-add-top {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-add-top:active {
+      transform: scale(0.97);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    /* Month Selector Bar */
+    .month-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .month-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .month-nav-btn:active {
+      background: #dbeafe;
+    }
+
+    .month-select-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .month-select-group select {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0 10px;
+      cursor: pointer;
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .summary-card.wide-mobile {
+        grid-column: span 1;
+      }
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .summary-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .summary-card.paid .summary-value {
+      color: var(--green);
+    }
+
+    .summary-card.pending .summary-value {
+      color: var(--red);
+    }
+
+    .summary-card.collected .summary-value {
+      color: var(--primary-dark);
+    }
+
+    /* Search & Filter Bar */
+    .controls-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 0.85rem;
+      background: var(--surface);
+      color: var(--text-dark);
+    }
+
+    .search-input:focus,
+    .filter-select:focus,
+    .month-select-group select:focus {
+      outline: 2px solid var(--primary-border);
+      border-color: var(--primary);
+    }
+
+    .filter-select {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-dark);
+      flex-shrink: 0;
+    }
+
+    /* Table Wrapper */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 720px;
+      font-size: 0.82rem;
+    }
+
+    thead th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 9px 6px;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--primary-dark);
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    tbody td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f1f5f9;
+      vertical-align: middle;
+      white-space: nowrap;
+      background: #ffffff;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    tbody tr.row-paid td {
+      background: #f0fdf4;
+    }
+
+    tbody td:last-child {
+      border-right: none;
+    }
+
+    /* Sticky Left Columns: Sl. No. & Customer Name */
+    th.col-sl,
+    td.col-sl {
+      position: sticky;
+      left: 0;
+      width: var(--sl-width);
+      min-width: var(--sl-width);
+      max-width: var(--sl-width);
+      text-align: center;
+      z-index: 3;
+    }
+
+    th.col-name,
+    td.col-name {
+      position: sticky;
+      left: var(--sl-width);
+      width: var(--name-width);
+      min-width: var(--name-width);
+      max-width: 165px;
+      z-index: 3;
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
+    }
+
+    thead th.col-sl,
+    thead th.col-name {
+      z-index: 5;
+      background: var(--primary);
+    }
+
+    /* Bold Dark Typography for Sl. No., Customer Name, Month No */
+    td.col-sl {
+      color: #000000;
+      font-weight: 800;
+    }
+
+    td.col-name {
+      color: #000000;
+      font-weight: 800;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.25;
+    }
+
+    td.col-month-no {
+      color: #000000;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    th.col-center,
+    td.col-center {
+      text-align: center;
+    }
+
+    th.col-right,
+    td.col-right {
+      text-align: right;
+    }
+
+    .col-month {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .scheme-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Interactive Amount Cell */
+    .amount-btn {
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: right;
+    }
+
+    .amount-btn:hover,
+    .amount-btn:active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .amount-custom-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .inline-amount-input {
+      width: 82px;
+      height: 30px;
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      padding: 0 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text-dark);
+      background: #ffffff;
+    }
+
+    /* Touch-friendly Paid Checkbox */
+    .paid-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+    }
+
+    .paid-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* Date Cell */
+    .date-btn {
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      min-width: 86px;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .date-btn.empty {
+      color: #94a3b8;
+      cursor: default;
+    }
+
+    .date-btn:not(.empty):hover,
+    .date-btn:not(.empty):active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .inline-date-input {
+      height: 30px;
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      padding: 0 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      background: #ffffff;
+    }
+
+    /* Action Buttons */
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-dark);
+    }
+
+    .icon-btn.edit {
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+    }
+
+    .icon-btn.delete {
+      color: var(--red);
+      border-color: #fecaca;
+      background: var(--red-bg);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 0.88rem;
+      color: var(--text-dark);
+      background: #ffffff;
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--primary-border);
+      border-color: var(--primary);
+    }
+
+    .custom-input-wrap {
+      margin-top: 6px;
+      display: none;
+    }
+
+    .custom-input-wrap.show {
+      display: block;
+    }
+
+    .modal-footer {
+      padding: 10px 16px 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-dark);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .confirm-text {
+      font-size: 0.9rem;
+      color: var(--text-dark);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="app-brand">
+      <img src="./icon-192.png" alt="Collection Ledger Logo" class="app-logo" />
+      <h1>Collection Ledger</h1>
+    </div>
+    <button type="button" class="btn-add-top" id="btnOpenAdd">+ Add Customer</button>
+  </header>
+
+  <main class="container">
+    <!-- Month & Year Selector -->
+    <section class="month-bar" aria-label="Viewing Month Selector">
+      <button type="button" class="month-nav-btn" id="btnPrevMonth" aria-label="Previous Month">&lt;</button>
+      <div class="month-select-group">
+        <select id="viewMonthSelect" aria-label="Select Month"></select>
+        <select id="viewYearSelect" aria-label="Select Year"></select>
+      </div>
+      <button type="button" class="month-nav-btn" id="btnNextMonth" aria-label="Next Month">&gt;</button>
+    </section>
+
+    <!-- Summary Strip -->
+    <section class="summary-strip" aria-label="Monthly Summary">
+      <div class="summary-card">
+        <span class="summary-label">Active</span>
+        <span class="summary-value" id="sumActive">0</span>
+      </div>
+      <div class="summary-card paid">
+        <span class="summary-label">Paid</span>
+        <span class="summary-value" id="sumPaid">0</span>
+      </div>
+      <div class="summary-card pending">
+        <span class="summary-label">Pending</span>
+        <span class="summary-value" id="sumPending">0</span>
+      </div>
+      <div class="summary-card collected wide-mobile">
+        <span class="summary-label">Collected</span>
+        <span class="summary-value" id="sumCollected">₹0</span>
+      </div>
+      <div class="summary-card pending wide-mobile">
+        <span class="summary-label">Pending Amt</span>
+        <span class="summary-value" id="sumPendingAmt">₹0</span>
+      </div>
+    </section>
+
+    <!-- Search & Status Filter -->
+    <section class="controls-bar">
+      <input type="search" id="searchInput" class="search-input" placeholder="Search name or scheme..." />
+      <select id="statusFilter" class="filter-select" aria-label="Filter by Status">
+        <option value="all">All</option>
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+      </select>
+    </section>
+
+    <!-- Ledger Table -->
+    <section class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sl">Sl. No.</th>
+              <th class="col-name">Customer Name</th>
+              <th>Month</th>
+              <th>Scheme</th>
+              <th class="col-center">Month No</th>
+              <th class="col-right">Amount</th>
+              <th class="col-center">&#10003;</th>
+              <th class="col-center">Date</th>
+              <th class="col-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Customer Modal -->
+  <div class="modal-backdrop" id="customerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Customer</h2>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="customerForm">
+        <div class="modal-body">
+          <input type="hidden" id="editCustomerId" />
+
+          <div class="form-group">
+            <label for="custName">Customer Name</label>
+            <input type="text" id="custName" class="form-control" placeholder="e.g. BANUPRIYA" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="startMonth">Start Month</label>
+              <select id="startMonth" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="startYear">Start Year</label>
+              <select id="startYear" class="form-control" required></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="schemeDuration">Scheme Duration</label>
+              <select id="schemeDuration" class="form-control" required>
+                <option value="12">12M</option>
+                <option value="20">20M</option>
+                <option value="custom">Custom Months</option>
+              </select>
+              <div class="custom-input-wrap" id="customDurationWrap">
+                <input type="number" id="customDuration" class="form-control" min="1" max="120" placeholder="Enter months (e.g. 15)" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="schemeValue">Scheme Value</label>
+              <select id="schemeValue" class="form-control" required>
+                <option value="25K">25K</option>
+                <option value="50K">50K</option>
+                <option value="1L">1L</option>
+                <option value="2L">2L</option>
+                <option value="3L">3L</option>
+                <option value="4L">4L</option>
+                <option value="5L">5L</option>
+                <option value="custom">Custom</option>
+              </select>
+              <div class="custom-input-wrap" id="customValueWrap">
+                <input type="text" id="customValue" class="form-control" placeholder="e.g. 75K or 10L" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="defaultAmount">Default Monthly Amount (₹)</label>
+            <input type="number" id="defaultAmount" class="form-control" min="0" step="1" placeholder="e.g. 5000" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveCustomer">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="deleteTitle">Delete Customer</h2>
+        <button type="button" class="modal-close" id="btnCloseDelete">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="deleteMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelDelete">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'collection_ledger_data_v1';
+      const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const MIN_YEAR = 2024;
+      const MAX_YEAR = 2035;
+      const PRESET_VALUES = ['25K', '50K', '1L', '2L', '3L', '4L', '5L'];
+
+      let state = {
+        viewYear: 2026,
+        viewMonth: 10, // 0-indexed: 10 = NOV
+        customers: []
+      };
+
+      let pendingDeleteId = null;
+
+      // DOM Elements
+      const viewMonthSelect = document.getElementById('viewMonthSelect');
+      const viewYearSelect = document.getElementById('viewYearSelect');
+      const btnPrevMonth = document.getElementById('btnPrevMonth');
+      const btnNextMonth = document.getElementById('btnNextMonth');
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+      const ledgerBody = document.getElementById('ledgerBody');
+
+      const sumActive = document.getElementById('sumActive');
+      const sumPaid = document.getElementById('sumPaid');
+      const sumPending = document.getElementById('sumPending');
+      const sumCollected = document.getElementById('sumCollected');
+      const sumPendingAmt = document.getElementById('sumPendingAmt');
+
+      // Add/Edit Modal Elements
+      const customerModal = document.getElementById('customerModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const customerForm = document.getElementById('customerForm');
+      const editCustomerId = document.getElementById('editCustomerId');
+      const custName = document.getElementById('custName');
+      const startMonth = document.getElementById('startMonth');
+      const startYear = document.getElementById('startYear');
+      const schemeDuration = document.getElementById('schemeDuration');
+      const customDurationWrap = document.getElementById('customDurationWrap');
+      const customDuration = document.getElementById('customDuration');
+      const schemeValue = document.getElementById('schemeValue');
+      const customValueWrap = document.getElementById('customValueWrap');
+      const customValue = document.getElementById('customValue');
+      const defaultAmount = document.getElementById('defaultAmount');
+
+      // Delete Modal Elements
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteMessage = document.getElementById('deleteMessage');
+      const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+      // Utility Functions
+      function formatINR(num) {
+        const n = Math.round(Number(num) || 0);
+        const isNeg = n < 0;
+        const str = Math.abs(n).toString();
+        if (str.length <= 3) return (isNeg ? '-₹' : '₹') + str;
+        const lastThree = str.slice(-3);
+        const other = str.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+        return (isNeg ? '-₹' : '₹') + other + ',' + lastThree;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getMonthKey(year, monthIndex) {
+        return year + '-' + String(monthIndex + 1).padStart(2, '0');
+      }
+
+      function getTodayDDMMYYYY() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return dd + '-' + mm + '-' + yyyy;
+      }
+
+      function ddmmyyyyToIso(str) {
+        if (!str || !/^\d{2}-\d{2}-\d{4}$/.test(str)) return '';
+        const parts = str.split('-');
+        return parts[2] + '-' + parts[1] + '-' + parts[0];
+      }
+
+      function isoToDdmmyyyy(str) {
+        if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return '';
+        const parts = str.split('-');
+        return parts[2] + '-' + parts[1] + '-' + parts[0];
+      }
+
+      function generateId() {
+        return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // Storage
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.customers)) {
+              state.customers = parsed.customers;
+              if (typeof parsed.viewYear === 'number') state.viewYear = parsed.viewYear;
+              if (typeof parsed.viewMonth === 'number') state.viewMonth = parsed.viewMonth;
+              return;
+            }
+          }
+        } catch (e) {
+          // Fallback to default seed data if storage is unavailable
+        }
+
+        // First-time sample customers
+        state.viewYear = 2026;
+        state.viewMonth = 10; // NOV 2026
+        state.customers = [
+          {
+            id: generateId(),
+            name: 'BANUPRIYA',
+            startMonth: 10, // NOV
+            startYear: 2026,
+            duration: 12,
+            schemeValue: '25K',
+            defaultAmount: 6800,
+            payments: {}
+          },
+          {
+            id: generateId(),
+            name: 'KAVITHA',
+            startMonth: 0, // JAN
+            startYear: 2026,
+            duration: 20,
+            schemeValue: '2L',
+            defaultAmount: 5000,
+            payments: {}
+          }
+        ];
+        saveData();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore quota errors silently
+        }
+      }
+
+      // Populate Select Dropdowns
+      function initDropdowns() {
+        MONTHS.forEach(function (m, idx) {
+          const opt1 = document.createElement('option');
+          opt1.value = idx;
+          opt1.textContent = m;
+          viewMonthSelect.appendChild(opt1);
+
+          const opt2 = document.createElement('option');
+          opt2.value = idx;
+          opt2.textContent = m;
+          startMonth.appendChild(opt2);
+        });
+
+        for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+          const opt1 = document.createElement('option');
+          opt1.value = y;
+          opt1.textContent = y;
+          viewYearSelect.appendChild(opt1);
+
+          const opt2 = document.createElement('option');
+          opt2.value = y;
+          opt2.textContent = y;
+          startYear.appendChild(opt2);
+        }
+      }
+
+      function syncMonthSelectors() {
+        viewMonthSelect.value = String(state.viewMonth);
+        viewYearSelect.value = String(state.viewYear);
+      }
+
+      // Recurring Month Number Calculation
+      function getInstallmentNo(customer, viewYear, viewMonth) {
+        const viewTotal = viewYear * 12 + viewMonth;
+        const startTotal = customer.startYear * 12 + customer.startMonth;
+        return viewTotal - startTotal + 1;
+      }
+
+      function getMonthlyRecord(customer, monthKey) {
+        const rec = (customer.payments && customer.payments[monthKey]) || {};
+        return {
+          paid: Boolean(rec.paid),
+          date: rec.date || '',
+          amount: typeof rec.amount === 'number' ? rec.amount : customer.defaultAmount,
+          isCustomAmount: typeof rec.amount === 'number' && rec.amount !== customer.defaultAmount
+        };
+      }
+
+      // Render Table & Summary
+      function render() {
+        syncMonthSelectors();
+
+        const monthKey = getMonthKey(state.viewYear, state.viewMonth);
+        const query = searchInput.value.trim().toLowerCase();
+        const filter = statusFilter.value;
+
+        // 1. Find all active customers for the viewed month & sort A-Z
+        const activeEntries = [];
+        for (let i = 0; i < state.customers.length; i++) {
+          const cust = state.customers[i];
+          const monthNo = getInstallmentNo(cust, state.viewYear, state.viewMonth);
+          if (monthNo >= 1 && monthNo <= cust.duration) {
+            const rec = getMonthlyRecord(cust, monthKey);
+            activeEntries.push({
+              customer: cust,
+              monthNo: monthNo,
+              rec: rec
+            });
+          }
+        }
+
+        activeEntries.sort(function (a, b) {
+          return a.customer.name.localeCompare(b.customer.name, undefined, { sensitivity: 'base' });
+        });
+
+        // 2. Compute summary for the entire active month (before search/status filter)
+        let paidCount = 0;
+        let pendingCount = 0;
+        let collectedTotal = 0;
+        let pendingTotal = 0;
+
+        activeEntries.forEach(function (item) {
+          if (item.rec.paid) {
+            paidCount++;
+            collectedTotal += item.rec.amount;
+          } else {
+            pendingCount++;
+            pendingTotal += item.rec.amount;
+          }
+        });
+
+        sumActive.textContent = String(activeEntries.length);
+        sumPaid.textContent = String(paidCount);
+        sumPending.textContent = String(pendingCount);
+        sumCollected.textContent = formatINR(collectedTotal);
+        sumPendingAmt.textContent = formatINR(pendingTotal);
+
+        // 3. Apply Search & Status Filter
+        const visibleEntries = activeEntries.filter(function (item) {
+          if (filter === 'paid' && !item.rec.paid) return false;
+          if (filter === 'pending' && item.rec.paid) return false;
+          if (query) {
+            const schemeText = (item.customer.duration + 'm / ' + item.customer.schemeValue).toLowerCase();
+            const nameMatch = item.customer.name.toLowerCase().indexOf(query) !== -1;
+            const schemeMatch = schemeText.indexOf(query) !== -1;
+            if (!nameMatch && !schemeMatch) return false;
+          }
+          return true;
+        });
+
+        // 4. Render Rows
+        if (visibleEntries.length === 0) {
+          ledgerBody.innerHTML =
+            '<tr><td colspan="9" class="empty-state">No customers scheduled for ' +
+            MONTHS[state.viewMonth] + ' ' + state.viewYear +
+            (query || filter !== 'all' ? ' matching your filter.' : '.') +
+            '</td></tr>';
+          return;
+        }
+
+        let html = '';
+        visibleEntries.forEach(function (item, idx) {
+          const c = item.customer;
+          const rec = item.rec;
+          const startLabel = MONTHS[c.startMonth] + ' ' + c.startYear;
+          const schemeLabel = c.duration + 'M / ' + c.schemeValue;
+          const monthNoLabel = item.monthNo + '/' + c.duration;
+          const customDot = rec.isCustomAmount ? '<span class="amount-custom-dot" title="Custom amount for this month"></span>' : '';
+
+          html +=
+            '<tr class="' + (rec.paid ? 'row-paid' : '') + '" data-id="' + escapeHtml(c.id) + '">' +
+              '<td class="col-sl">' + (idx + 1) + '</td>' +
+              '<td class="col-name">' + escapeHtml(c.name) + '</td>' +
+              '<td class="col-month">' + escapeHtml(startLabel) + '</td>' +
+              '<td><span class="scheme-badge">' + escapeHtml(schemeLabel) + '</span></td>' +
+              '<td class="col-month-no">' + escapeHtml(monthNoLabel) + '</td>' +
+              '<td class="col-right" data-amount-cell="' + escapeHtml(c.id) + '">' +
+                '<button type="button" class="amount-btn" data-action="edit-amount" data-id="' + escapeHtml(c.id) + '" title="Tap to edit amount for this month">' +
+                  customDot + formatINR(rec.amount) +
+                '</button>' +
+              '</td>' +
+              '<td class="col-center">' +
+                '<label class="paid-check-wrap">' +
+                  '<input type="checkbox" class="paid-checkbox" data-action="toggle-paid" data-id="' + escapeHtml(c.id) + '"' + (rec.paid ? ' checked' : '') + ' />' +
+                '</label>' +
+              '</td>' +
+              '<td class="col-center" data-date-cell="' + escapeHtml(c.id) + '">' +
+                '<button type="button" class="date-btn' + (rec.paid && rec.date ? '' : ' empty') + '" data-action="edit-date" data-id="' + escapeHtml(c.id) + '"' + (rec.paid ? '' : ' disabled') + '>' +
+                  (rec.paid && rec.date ? escapeHtml(rec.date) : '—') +
+                '</button>' +
+              '</td>' +
+              '<td class="col-center">' +
+                '<div class="action-group">' +
+                  '<button type="button" class="icon-btn edit" data-action="edit-customer" data-id="' + escapeHtml(c.id) + '" aria-label="Edit customer" title="Edit">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn delete" data-action="delete-customer" data-id="' + escapeHtml(c.id) + '" aria-label="Delete customer" title="Delete">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>';
+        });
+
+        ledgerBody.innerHTML = html;
+      }
+
+      // Month Navigation
+      function shiftMonth(delta) {
+        let total = state.viewYear * 12 + state.viewMonth + delta;
+        const minTotal = MIN_YEAR * 12;
+        const maxTotal = MAX_YEAR * 12 + 11;
+        if (total < minTotal) total = minTotal;
+        if (total > maxTotal) total = maxTotal;
+        state.viewYear = Math.floor(total / 12);
+        state.viewMonth = total % 12;
+        saveData();
+        render();
+      }
+
+      btnPrevMonth.addEventListener('click', function () { shiftMonth(-1); });
+      btnNextMonth.addEventListener('click', function () { shiftMonth(1); });
+
+      viewMonthSelect.addEventListener('change', function () {
+        state.viewMonth = parseInt(viewMonthSelect.value, 10);
+        saveData();
+        render();
+      });
+
+      viewYearSelect.addEventListener('change', function () {
+        state.viewYear = parseInt(viewYearSelect.value, 10);
+        saveData();
+        render();
+      });
+
+      searchInput.addEventListener('input', render);
+      statusFilter.addEventListener('change', render);
+
+      // Table Event Delegation
+      ledgerBody.addEventListener('change', function (e) {
+        const target = e.target;
+        if (target.dataset.action === 'toggle-paid') {
+          const id = target.dataset.id;
+          const customer = state.customers.find(function (c) { return c.id === id; });
+          if (!customer) return;
+
+          const monthKey = getMonthKey(state.viewYear, state.viewMonth);
+          if (!customer.payments) customer.payments = {};
+          const existing = customer.payments[monthKey] || {};
+
+          if (target.checked) {
+            customer.payments[monthKey] = {
+              paid: true,
+              date: existing.date || getTodayDDMMYYYY(),
+              amount: typeof existing.amount === 'number' ? existing.amount : customer.defaultAmount
+            };
+          } else {
+            customer.payments[monthKey] = {
+              paid: false,
+              date: '',
+              amount: typeof existing.amount === 'number' ? existing.amount : customer.defaultAmount
+            };
+          }
+
+          saveData();
+          render();
+        }
+      });
+
+      ledgerBody.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'edit-amount') {
+          startInlineAmountEdit(id);
+        } else if (action === 'edit-date') {
+          startInlineDateEdit(id);
+        } else if (action === 'edit-customer') {
+          openEditModal(id);
+        } else if (action === 'delete-customer') {
+          openDeleteModal(id);
+        }
+      });
+
+      // Inline Amount Edit (for currently viewed month only)
+      function startInlineAmountEdit(id) {
+        const customer = state.customers.find(function (c) { return c.id === id; });
+        if (!customer) return;
+        const cell = ledgerBody.querySelector('[data-amount-cell="' + id + '"]');
+        if (!cell) return;
+
+        const monthKey = getMonthKey(state.viewYear, state.viewMonth);
+        const rec = getMonthlyRecord(customer, monthKey);
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.step = '1';
+        input.className = 'inline-amount-input';
+        input.value = String(rec.amount);
+
+        cell.innerHTML = '';
+        cell.appendChild(input);
+        input.focus();
+        input.select();
+
+        let saved = false;
+        function commit() {
+          if (saved) return;
+          saved = true;
+          const val = parseFloat(input.value);
+          if (!isNaN(val) && val >= 0) {
+            if (!customer.payments) customer.payments = {};
+            const existing = customer.payments[monthKey] || { paid: false, date: '' };
+            existing.amount = Math.round(val);
+            customer.payments[monthKey] = existing;
+            saveData();
+          }
+          render();
+        }
+
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            commit();
+          } else if (ev.key === 'Escape') {
+            saved = true;
+            render();
+          }
+        });
+      }
+
+      // Inline Date Edit
+      function startInlineDateEdit(id) {
+        const customer = state.customers.find(function (c) { return c.id === id; });
+        if (!customer) return;
+        const monthKey = getMonthKey(state.viewYear, state.viewMonth);
+        const rec = getMonthlyRecord(customer, monthKey);
+        if (!rec.paid) return;
+
+        const cell = ledgerBody.querySelector('[data-date-cell="' + id + '"]');
+        if (!cell) return;
+
+        const input = document.createElement('input');
+        input.type = 'date';
+        input.className = 'inline-date-input';
+        input.value = ddmmyyyyToIso(rec.date) || ddmmyyyyToIso(getTodayDDMMYYYY());
+
+        cell.innerHTML = '';
+        cell.appendChild(input);
+        input.focus();
+
+        let saved = false;
+        function commit() {
+          if (saved) return;
+          saved = true;
+          const formatted = isoToDdmmyyyy(input.value);
+          if (formatted) {
+            if (!customer.payments) customer.payments = {};
+            const existing = customer.payments[monthKey] || { paid: true, amount: customer.defaultAmount };
+            existing.date = formatted;
+            customer.payments[monthKey] = existing;
+            saveData();
+          }
+          render();
+        }
+
+        input.addEventListener('change', commit);
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            saved = true;
+            render();
+          }
+        });
+      }
+
+      // Modal Helpers
+      function toggleCustomInputs() {
+        const isCustomDur = schemeDuration.value === 'custom';
+        customDurationWrap.classList.toggle('show', isCustomDur);
+        customDuration.required = isCustomDur;
+
+        const isCustomVal = schemeValue.value === 'custom';
+        customValueWrap.classList.toggle('show', isCustomVal);
+        customValue.required = isCustomVal;
+      }
+
+      schemeDuration.addEventListener('change', toggleCustomInputs);
+      schemeValue.addEventListener('change', toggleCustomInputs);
+
+      function openAddModal() {
+        modalTitle.textContent = 'Add Customer';
+        editCustomerId.value = '';
+        customerForm.reset();
+        startMonth.value = String(state.viewMonth);
+        startYear.value = String(state.viewYear);
+        schemeDuration.value = '12';
+        schemeValue.value = '25K';
+        toggleCustomInputs();
+        customerModal.classList.add('open');
+        setTimeout(function () { custName.focus(); }, 60);
+      }
+
+      function openEditModal(id) {
+        const customer = state.customers.find(function (c) { return c.id === id; });
+        if (!customer) return;
+
+        modalTitle.textContent = 'Edit Customer';
+        editCustomerId.value = customer.id;
+        custName.value = customer.name;
+        startMonth.value = String(customer.startMonth);
+        startYear.value = String(customer.startYear);
+
+        if (customer.duration === 12 || customer.duration === 20) {
+          schemeDuration.value = String(customer.duration);
+          customDuration.value = '';
+        } else {
+          schemeDuration.value = 'custom';
+          customDuration.value = String(customer.duration);
+        }
+
+        if (PRESET_VALUES.indexOf(customer.schemeValue) !== -1) {
+          schemeValue.value = customer.schemeValue;
+          customValue.value = '';
+        } else {
+          schemeValue.value = 'custom';
+          customValue.value = customer.schemeValue;
+        }
+
+        defaultAmount.value = String(customer.defaultAmount);
+        toggleCustomInputs();
+        customerModal.classList.add('open');
+      }
+
+      function closeCustomerModal() {
+        customerModal.classList.remove('open');
+      }
+
+      document.getElementById('btnOpenAdd').addEventListener('click', openAddModal);
+      document.getElementById('btnCloseModal').addEventListener('click', closeCustomerModal);
+      document.getElementById('btnCancelModal').addEventListener('click', closeCustomerModal);
+
+      customerModal.addEventListener('click', function (e) {
+        if (e.target === customerModal) closeCustomerModal();
+      });
+
+      customerForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const nameVal = custName.value.trim().toUpperCase();
+        if (!nameVal) return;
+
+        const sMonth = parseInt(startMonth.value, 10);
+        const sYear = parseInt(startYear.value, 10);
+        const dur = schemeDuration.value === 'custom'
+          ? parseInt(customDuration.value, 10)
+          : parseInt(schemeDuration.value, 10);
+        const sVal = schemeValue.value === 'custom'
+          ? customValue.value.trim().toUpperCase()
+          : schemeValue.value;
+        const amt = Math.round(parseFloat(defaultAmount.value) || 0);
+
+        if (!dur || dur < 1 || !sVal) return;
+
+        const existingId = editCustomerId.value;
+        if (existingId) {
+          const idx = state.customers.findIndex(function (c) { return c.id === existingId; });
+          if (idx !== -1) {
+            state.customers[idx].name = nameVal;
+            state.customers[idx].startMonth = sMonth;
+            state.customers[idx].startYear = sYear;
+            state.customers[idx].duration = dur;
+            state.customers[idx].schemeValue = sVal;
+            state.customers[idx].defaultAmount = amt;
+          }
+        } else {
+          state.customers.push({
+            id: generateId(),
+            name: nameVal,
+            startMonth: sMonth,
+            startYear: sYear,
+            duration: dur,
+            schemeValue: sVal,
+            defaultAmount: amt,
+            payments: {}
+          });
+        }
+
+        saveData();
+        closeCustomerModal();
+        render();
+      });
+
+      // Delete Modal
+      function openDeleteModal(id) {
+        const customer = state.customers.find(function (c) { return c.id === id; });
+        if (!customer) return;
+        pendingDeleteId = id;
+        deleteMessage.textContent = 'Delete "' + customer.name + '" and all their monthly payment records?';
+        deleteModal.classList.add('open');
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.remove('open');
+      }
+
+      document.getElementById('btnCloseDelete').addEventListener('click', closeDeleteModal);
+      document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
+      deleteModal.addEventListener('click', function (e) {
+        if (e.target === deleteModal) closeDeleteModal();
+      });
+
+      btnConfirmDelete.addEventListener('click', function () {
+        if (pendingDeleteId) {
+          state.customers = state.customers.filter(function (c) { return c.id !== pendingDeleteId; });
+          saveData();
+          render();
+        }
+        closeDeleteModal();
+      });
+
+      // Initialize App
+      initDropdowns();
+      loadData();
+      render();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
